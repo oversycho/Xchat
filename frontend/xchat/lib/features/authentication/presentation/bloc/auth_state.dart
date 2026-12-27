@@ -4,6 +4,9 @@ import 'package:xchat/features/authentication/domain/entities/auth_user.dart';
 
 enum AuthStep { enterPhone, enterCode }
 
+/// One-off informational message the UI shows once (then dispatches `noticeDismissed`).
+enum AuthNotice { confirmEmail }
+
 sealed class AuthState extends Equatable {
   const AuthState();
 
@@ -15,6 +18,7 @@ sealed class AuthState extends Equatable {
     String? phone,
     bool isBusy,
     Failure? failure,
+    AuthNotice? notice,
   }) = AuthUnauthenticated;
 
   const factory AuthState.authenticated({required AuthUser user, bool isBusy, Failure? failure}) =
@@ -34,28 +38,33 @@ final class AuthUnauthenticated extends AuthState {
     this.phone,
     this.isBusy = false,
     this.failure,
+    this.notice,
   });
 
   final AuthStep step;
   final String? phone;
   final bool isBusy;
   final Failure? failure;
+  final AuthNotice? notice;
 
   AuthUnauthenticated copyWith({
     AuthStep? step,
     String? phone,
     bool? isBusy,
     Failure? failure,
+    AuthNotice? notice,
     bool clearFailure = false,
+    bool clearNotice = false,
   }) => AuthUnauthenticated(
     step: step ?? this.step,
     phone: phone ?? this.phone,
     isBusy: isBusy ?? this.isBusy,
     failure: clearFailure ? null : (failure ?? this.failure),
+    notice: clearNotice ? null : (notice ?? this.notice),
   );
 
   @override
-  List<Object?> get props => [step, phone, isBusy, failure];
+  List<Object?> get props => [step, phone, isBusy, failure, notice];
 }
 
 final class AuthAuthenticated extends AuthState {

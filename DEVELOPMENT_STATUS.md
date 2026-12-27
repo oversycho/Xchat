@@ -3,9 +3,9 @@
 ## Verification status (read first)
 | Part | How far it was checked |
 |---|---|
-| `supabase/migrations/*` + `supabase/tests/database/*` | **Executed** on PostgreSQL 16 with a stand-in for Supabase's `auth`/`storage` schemas: 6 migrations apply from scratch, 76 pgTAP assertions pass, and deliberately breaking policies/triggers makes them fail. **Not** yet run through the Supabase CLI/Docker stack. |
+| `supabase/migrations/*` + `supabase/tests/database/*` | **Executed** on PostgreSQL 16 with a stand-in for Supabase's `auth`/`storage` schemas: 6 migrations apply from scratch, 78 pgTAP assertions pass, and deliberately breaking policies/triggers makes them fail. **Not** yet run through the Supabase CLI/Docker stack. |
 | `supabase/functions/delete-account` | Not executed. |
-| Dart: core, domain, data, BLoCs/Cubits (~65 files) | **Analysed with the real Dart analyzer (3.13.7): 0 errors, 0 warnings** (strict-casts/strict-raw-types on), against the real `fpdart`/`equatable`/`bloc`/`bloc_concurrency`/`get_it` sources. **Behaviour executed** on an in-memory DB with fake servers: 53 checks for messaging (pagination over 70 messages, offline send, retry, realtime insert/edit/delete, resync, outbox recovery, double-tap guard, composer reply/edit/draft) and 14 for AuthBloc, all passing. These scripts are not shipped. |
+| Dart: core, domain, data, BLoCs/Cubits (~65 files) | **Analysed with the real Dart analyzer (3.13.7): 0 errors, 0 warnings** (strict-casts/strict-raw-types on), against the real `fpdart`/`equatable`/`bloc`/`bloc_concurrency`/`get_it` sources. **Behaviour executed** on an in-memory DB with fake servers: 53 checks for messaging (pagination over 70 messages, offline send, retry, realtime insert/edit/delete, resync, outbox recovery, double-tap guard, composer reply/edit/draft) and 25 for AuthBloc (phone OTP and email sign-in/sign-up), all passing. These scripts are not shipped. |
 | Dart: Flutter UI, router, app shell, Supabase/shared_preferences/connectivity gateways, DI, `main.dart`, all `flutter_test` tests | **Only parsed and formatted** (all 111 files, `dart format` clean). NOT type-checked and NOT run: needs the Flutter SDK + pub.dev, which were unavailable. |
 | Dependency resolution (`pub get`) | Not possible offline. See the note below. |
 
@@ -30,7 +30,7 @@ frontend/xchat/lib/
   app/                        app_config, bootstrap (error zone), router (GoRouter + auth redirect), theme, shell pages
   core/                       errors, guard, UseCase, mappers, gateways (interfaces + impl/), services (interfaces + impl/), di
   features/
-    authentication/           phone OTP: domain / data / presentation (AuthBloc)
+    authentication/           email + password sign-in/sign-up (UI) and phone OTP (logic only): domain / data / presentation (AuthBloc)
     messaging/                domain / data / presentation (MessageListBloc, MessageComposerBloc), OutboxSyncService
     settings/                 theme (ThemeCubit)
     connectivity/             ConnectivityCubit
@@ -54,7 +54,8 @@ no code generation (sealed Equatable states/events), CI for both halves, column-
 
 ## NOT done / known gaps
 - **Isar `LocalDatabase`.** DI uses the in-memory one: no persistence across restarts (blocks real offline-first).
-- **UI:** only splash/login/verify/placeholder home exist. No chat list, chat screen, profile creation, contacts.
+- **Auth:** email login screen exists; forgot-password, email-confirmation deep links, resend-confirmation and a phone-login screen do not. The phone OTP logic and `/verify` page exist but nothing links to them.
+- **UI:** only splash/login(email)/verify/placeholder home exist. No chat list, chat screen, profile creation, contacts.
 - **Profile** use cases (CreateProfile/UpdateProfile) and avatar upload.
 - Messaging: forward, pin, schedule, in-chat search, location/contact messages; typing/presence/read-receipt/selection
   cubits; media upload (`MediaBloc`).

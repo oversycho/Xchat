@@ -13,7 +13,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AuthBloc>().state;
-    final phone = state is AuthAuthenticated ? state.user.phone : null;
+    final who = state is AuthAuthenticated ? state.user.label : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -36,9 +36,7 @@ class HomePage extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: Text(
-          'Signed in as ${phone ?? 'unknown'}.\nThe chat list is built in the next phase.',
-        ),
+        child: Text('Signed in as ${who ?? 'unknown'}.\nThe chat list is built in the next phase.'),
       ),
     );
   }

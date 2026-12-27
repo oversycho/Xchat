@@ -3,11 +3,16 @@ import 'package:xchat/core/errors/failures.dart';
 import 'package:xchat/core/services/local_data_cleaner.dart';
 import 'package:xchat/core/usecases/usecase.dart';
 import 'package:xchat/features/authentication/domain/entities/auth_user.dart';
+import 'package:xchat/features/authentication/domain/entities/sign_up_result.dart';
 import 'package:xchat/features/authentication/domain/repositories/auth_repository.dart';
 
 /// E.164: "+" followed by 8 to 15 digits, first digit not zero.
 final _e164 = RegExp(r'^\+[1-9]\d{7,14}$');
 final _otp = RegExp(r'^\d{4,8}$');
+final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+
+/// Supabase's own minimum is lower; we enforce a sensible floor in the app too.
+const minPasswordLength = 8;
 
 final class WatchAuthState {
   const WatchAuthState(this._repository);
@@ -57,6 +62,48 @@ final class VerifyOtp implements UseCase<AuthUser, VerifyOtpParams> {
       return Either.left(const ValidationFailure('Enter the code from the SMS'));
     }
     return _repository.verifyOtp(phone: params.phone, code: code);
+  }
+}
+
+final class EmailCredentials {
+  const EmailCredentials({required this.email, required this.password});
+  final String email;
+  final String password;
+}
+
+final class SignInWithEmail implements UseCase<AuthUser, EmailCredentials> {
+  const SignInWithEmail(this._repository);
+  final AuthRepository _repository;
+
+  @override
+  Future<Either<Failure, AuthUser>> call(EmailCredentials credentials) async {
+    final email = credentials.email.trim().toLowerCase();
+    if (!_email.hasMatch(email)) {
+      return Either.left(const ValidationFailure('Enter a valid email address'));
+    }
+    if (credentials.password.isEmpty) {
+      return Either.left(const ValidationFailure('Enter your password'));
+    }
+    return _repository.signInWithEmail(email: email, password: credentials.password);
+  }
+}
+
+final class SignUpWithEmail implements UseCase<SignUpResult, EmailCredentials> {
+  const SignUpWithEmail(this._repository);
+  final AuthRepository _repository;
+
+  @override
+  Future<Either<Failure, SignUpResult>> call(EmailCredentials credentials) async {
+    final email = credentials.email.trim().toLowerCase();
+    if (!_email.hasMatch(email)) {
+      return Either.left(const ValidationFailure('Enter a valid email address'));
+    }
+    if (credentials.password.length < minPasswordLength) {
+      return Either.left(
+        const ValidationFailure('Password must be at least $minPasswordLength characters'),
+      );
+    }
+    return _repository.signUpWithEmail(email: email, password: credentials.password);
   }
 }
 

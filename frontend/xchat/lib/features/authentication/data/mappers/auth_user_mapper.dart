@@ -6,8 +6,10 @@ final class AuthUserMapper implements EntityMapper<AuthUserModel, AuthUser> {
   const AuthUserMapper();
 
   @override
-  AuthUser toEntity(AuthUserModel model) => AuthUser(id: model.id, phone: model.phone);
+  AuthUser toEntity(AuthUserModel model) =>
+      AuthUser(id: model.id, email: model.email, phone: model.phone);
 
   @override
-  AuthUserModel toModel(AuthUser entity) => AuthUserModel(id: entity.id, phone: entity.phone);
+  AuthUserModel toModel(AuthUser entity) =>
+      AuthUserModel(id: entity.id, email: entity.email, phone: entity.phone);
 }

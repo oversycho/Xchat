@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "dev",
+  "SUPABASE_URL": "https://muupaieqrzrkxiwmmoid.supabase.co",
+  "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11dXBhaWVxcnpya3hpd21tb2lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3MjYwNTksImV4cCI6MjEwOTMwMjA1OX0.a9vYRCjDdf_xYUcpk88ZkkP38ItULhJgApwbBcvSNgw"
+}

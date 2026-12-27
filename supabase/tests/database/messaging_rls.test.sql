@@ -2,7 +2,7 @@
 -- RLS / security tests for the messaging backend. Run with:  supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(76);
+select plan(78);
 
 -- helpers ---------------------------------------------------------------
 create function pg_temp.act_as(u uuid) returns void language plpgsql as $f$
@@ -21,6 +21,13 @@ select is((select count(*) from public.profiles where id in ('a0000000-0000-0000
   'a profile row is created automatically for every auth user');
 select is((select count(*) from public.user_settings where user_id in ('a0000000-0000-0000-0000-00000000000a','b0000000-0000-0000-0000-00000000000b','c0000000-0000-0000-0000-00000000000c')), 3::bigint,
   'a settings row is created automatically for every auth user');
+
+-- email-only users (no phone) must get the same automatic rows
+insert into auth.users (id, email) values ('d0000000-0000-0000-0000-00000000000d', 'email.user@example.com');
+select is((select count(*) from public.profiles where id = 'd0000000-0000-0000-0000-00000000000d'), 1::bigint,
+  'an email-only user gets a profile row automatically');
+select is((select count(*) from public.user_settings where user_id = 'd0000000-0000-0000-0000-00000000000d'), 1::bigint,
+  'an email-only user gets a settings row automatically');
 
 -- anonymous role ------------------------------------------------------------
 set local role anon;

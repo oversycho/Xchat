@@ -10,7 +10,7 @@ final class SupabaseAuthGateway implements AuthGateway {
   GoTrueClient get _auth => _client.auth;
 
   AuthIdentity? _identityOf(User? user) =>
-      user == null ? null : AuthIdentity(id: user.id, phone: user.phone);
+      user == null ? null : AuthIdentity(id: user.id, email: user.email, phone: user.phone);
 
   @override
   AuthIdentity? get currentIdentity => _identityOf(_auth.currentUser);
@@ -29,6 +29,23 @@ final class SupabaseAuthGateway implements AuthGateway {
         final identity = _identityOf(response.user);
         if (identity == null) throw const UnauthorizedException('Verification failed');
         return identity;
+      });
+
+  @override
+  Future<AuthIdentity> signInWithEmail({required String email, required String password}) =>
+      guardSupabase(() async {
+        final response = await _auth.signInWithPassword(email: email, password: password);
+        final identity = _identityOf(response.user);
+        if (identity == null) throw const UnauthorizedException('Sign-in failed');
+        return identity;
+      });
+
+  @override
+  Future<AuthIdentity?> signUpWithEmail({required String email, required String password}) =>
+      guardSupabase(() async {
+        final response = await _auth.signUp(email: email, password: password);
+        // No session means the project requires the user to confirm their email first.
+        return response.session == null ? null : _identityOf(response.user);
       });
 
   @override

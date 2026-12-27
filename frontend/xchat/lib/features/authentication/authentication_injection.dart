@@ -27,6 +27,8 @@ void registerAuthenticationDependencies(GetIt sl) {
     ..registerLazySingleton(() => GetCurrentUser(sl<AuthRepository>()))
     ..registerLazySingleton(() => SignInWithPhone(sl<AuthRepository>()))
     ..registerLazySingleton(() => VerifyOtp(sl<AuthRepository>()))
+    ..registerLazySingleton(() => SignInWithEmail(sl<AuthRepository>()))
+    ..registerLazySingleton(() => SignUpWithEmail(sl<AuthRepository>()))
     ..registerLazySingleton(() => SignOut(sl<AuthRepository>(), sl<LocalDataCleaner>()))
     ..registerLazySingleton(() => DeleteAccount(sl<AuthRepository>(), sl<LocalDataCleaner>()))
     // Provided once at the app root (global, unlike the conversation-scoped chat blocs).
@@ -36,6 +38,8 @@ void registerAuthenticationDependencies(GetIt sl) {
         watchAuthState: sl(),
         signInWithPhone: sl(),
         verifyOtp: sl(),
+        signInWithEmail: sl(),
+        signUpWithEmail: sl(),
         signOut: sl(),
         deleteAccount: sl(),
       ),

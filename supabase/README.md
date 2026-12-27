@@ -4,7 +4,7 @@ PostgreSQL + Auth (phone OTP) + Realtime + private Storage + one Edge Function.
 Everything is versioned here: **never change the schema in the dashboard**, write a migration.
 
 > Status: the SQL migrations and the pgTAP suite were executed against PostgreSQL 16 with a
-> stand-in for Supabase's `auth`/`storage` schemas (76 assertions pass, and deliberately breaking
+> stand-in for Supabase's `auth`/`storage` schemas (78 assertions pass, and deliberately breaking
 > policies makes them fail). They have **not** been run on the Supabase CLI/Docker stack, and the
 > Edge Function has not been run at all. Step 3 below is how you confirm it on your machine.
 
@@ -66,12 +66,31 @@ enable_confirmations = true     # require the OTP
 (Key names can differ slightly between CLI versions; `supabase init` writes a commented
 template, follow its names if they differ.)
 
+## 2a. Email sign-in (the app's default login)
+
+Email + password needs **no SQL change and no SMS provider**. Email is enabled by default in every Supabase
+project, and the existing trigger already creates the `profiles` and `user_settings` rows for any new auth user
+(proved by the test suite). Set these in the dashboard (**Authentication → Sign In / Providers → Email**):
+
+| Setting | Development | Production |
+|---|---|---|
+| Confirm email | **Off** (sign-up signs the user in immediately) | **On**, plus custom SMTP |
+| Minimum password length | 8 (the app also enforces 8) | 8 or more |
+| SMTP | built-in is fine | **Custom SMTP** (the built-in sender is limited to a few emails per hour) |
+
+With *Confirm email* **on**, the app shows "check your email" after sign-up. The confirmation link opens a web
+page, because deep links are not set up yet. Keep it off while developing.
+Also enable **CAPTCHA** (Authentication → Attack Protection): sign-ups are the usual abuse target.
+
+Local (`supabase start`): email confirmations are off by default, and test emails appear in the Inbucket UI at
+`http://127.0.0.1:54324`. Nothing to configure.
+
 ## 3. Run it locally and verify
 
 ```bash
 supabase start        # first run downloads Docker images (a few minutes)
 supabase db reset     # drops the local DB and applies every migration from scratch
-supabase test db      # runs tests/database/*.test.sql (expect: 76 passing, 0 failing)
+supabase test db      # runs tests/database/*.test.sql (expect: 78 passing, 0 failing)
 supabase db lint      # static checks on the schema/functions
 supabase status       # prints API URL, anon key, Studio URL (http://127.0.0.1:54323)
 ```
@@ -102,7 +121,8 @@ flutter run --dart-define=SUPABASE_URL=http://127.0.0.1:54321 --dart-define=SUPA
 
 Debug Android builds are already allowed to use plain `http`; release builds are not.
 
-Log in with a test number from step 2 (`+15555550100`, code `123456`).
+Sign up with any email and a password of 8+ characters (no confirmation needed locally).
+(Phone OTP also exists in the code but has no screen yet; step 2's test numbers are only needed for it.)
 
 ## 5. Create the hosted project and deploy
 

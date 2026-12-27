@@ -1,6 +1,7 @@
 final class AuthIdentity {
-  const AuthIdentity({required this.id, this.phone});
+  const AuthIdentity({required this.id, this.email, this.phone});
   final String id;
+  final String? email;
   final String? phone;
 }
 
@@ -13,6 +14,11 @@ abstract interface class AuthGateway {
 
   Future<void> sendPhoneOtp(String phone);
   Future<AuthIdentity> verifyPhoneOtp({required String phone, required String code});
+  Future<AuthIdentity> signInWithEmail({required String email, required String password});
+
+  /// Returns null when the project requires email confirmation first (no session yet).
+  Future<AuthIdentity?> signUpWithEmail({required String email, required String password});
+
   Future<void> signOut();
 
   /// Calls the server-side `delete-account` function, then drops the local session.
